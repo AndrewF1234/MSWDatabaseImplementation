@@ -1,0 +1,140 @@
+CREATE TABLE SUPPLIERS(
+    SupplierID UUID PRIMARY KEY, 
+    Name varchar(30) NOT NULL, 
+    ContactRepresentative varchar(30) NOT NULL, 
+    Phone varchar(10) NOT NULL, 
+    Email varchar(100) NOT NULL, 
+    City varchar(30) NOT NULL, 
+    State varchar(30) NOT NULL
+);
+
+CREATE TABLE PRODUCT_DETAILS(
+    SupplierID uuid, 
+    ProductID uuid, 
+    WholesalePrice DECIMAL(10,2) NOT NULL,
+    LeadTime varchar(30) NOT NULL,
+
+    PRIMARY KEY (SupplierID, ProductID),
+    FOREIGN KEY (SupplierID) REFERENCES SUPPLIERS(SupplierID),
+    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID)
+);
+
+CREATE TABLE PRODUCTS(
+    ProductID uuid PRIMARY KEY, 
+    SKU varchar(30) NOT NULL UNIQUE, 
+    Name varchar(30) NOT NULL, 
+    Category ENUM('Bike', 'Drivetrain', 'Tires & Tubes', 'Brakes', 'Helmet', 'Accessory') NOT NULL, 
+    Brand varchar(30) NOT NULL, 
+    RetailPrice Decimal(10,2) NOT NULL, 
+    UnitCost DECIMAL(10,2) NOT NULL, 
+    InventoryCount int(10) NOT NULL, 
+    ReorderPoint int(10) NOT NULL
+);
+
+CREATE TABLE LINE_ITEMS(
+    ProductID uuid, 
+    RetailTicket uuid, 
+    Quantity int(10) NOT NULL, 
+    UnitPriceCharged DECIMAL(10,2) NOT NULL,
+
+    PRIMARY KEY (ProductID, RetailTicket),
+    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
+    FOREIGN KEY (RetailTicket) REFERENCES RETAIL_SALES(RetailTicketID)
+);
+
+CREATE TABLE RETAIL_SALES(
+    RetailTicketID uuid PRIMARY KEY, 
+    PaymentID uuid, 
+    EmployeeID uuid NOT NULL, 
+    CustomerID uuid, 
+    DateTime DATETIME NOT NULL, 
+    Description varchar(255),
+    
+    FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
+    FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
+    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+);
+
+CREATE TABLE PAYMENTS(
+    PaymentID uuid PRIMARY KEY, 
+    CustomerID uuid, 
+    Date DATE, 
+    Tax DECIMAL(10,2) NOT NULL, 
+    DiscountTotal DECIMAL(10,2) NOT NULL, 
+    TotalAmount DECIMAL(10,2) NOT NULL, 
+    Method ENUM('Cash', 'Card', 'Gift Card') NOT NULL, 
+    Status ENUM('Partial', 'Deferred', 'Paid-in-full') NOT NULL,
+
+    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+);
+
+CREATE TABLE EMPLOYEES(
+    EmployeeID uuid PRIMARY KEY, 
+    Name varchar(30) NOT NULL, 
+    Role ENUM('Sales' , ' Mechanic', 'Manager') NOT NULL, 
+    HireDate DATE NOT NULL, 
+    HourlyWage DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE CUSTOMERS(
+    CustomerID uuid PRIMARY KEY, 
+    FirstName varchar(30) NOT NULL, 
+    LastName varchar(30) NOT NULL, 
+    Phone varchar(10) NOT NULL UNIQUE, 
+    Email varchar(30) NOT NULL UNIQUE, 
+    JoinDate DATE NOT NULL
+);
+
+CREATE TABLE SERVICE_MENU(
+    ServiceType varchar(30) PRIMARY KEY, 
+    ServiceCost DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE LABOR_ITEMS(
+    LaborItemID uuid PRIMARY KEY, 
+    ServiceTicketID uuid NOT NULL, 
+    ServiceType varchar(30) NOT NULL, 
+    LaborPrice DECIMAL(10,2) NOT NULL,
+    
+    FOREIGN KEY (ServiceType) REFERENCES SERVICE_MENU(ServiceType),
+    FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
+);
+
+CREATE TABLE SERVICE_PARTS(
+    ServicePartID uuid PRIMARY KEY, 
+    ProductID uuid NOT NULL, 
+    ServiceTicket uuid NOT NULL, 
+    Quantity int(10) NOT NULL, 
+    UnitPriceCharged DECIMAL(10,2) NOT NULL,
+
+    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
+    FOREIGN KEY (ServiceTicket) REFERENCES SERVICE_TICKETS(ServiceTicket)
+);
+
+CREATE TABLE SERVICE_TICKETS(
+    ServiceTicketID uuid PRIMARY KEY, 
+    FrameSerialNumber uuid NOT NULL, 
+    PaymentID uuid, 
+    EmployeeID uuid NOT NULL, 
+    DateReceived DATE NOT NULL, 
+    ExpectedDeliveryDate DATE NOT NULL, 
+    Description varchar(255), 
+    Status ENUM('Received', 'In Progress', 'Waiting on Parts', 'Ready for Pickup', 'Picked Up') NOT NULL, 
+    DeliveryDate DATE,
+
+    FOREIGN KEY (FrameSerialNumber) REFERENCES CUSTOMER_BIKES(FrameSerialNumber),
+    FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
+    FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
+);
+
+CREATE TABLE CUSTOMER_BIKES(
+    FrameSerialNumber uuid PRIMARY KEY, 
+    CustomerID uuid NOT NULL, 
+    Make varchar(255) NOT NULL, 
+    Model varchar(255) NOT NULL, 
+    Year YEAR, 
+    Color varchar(50), 
+    FrameSize varchar(32) NOT NULL,
+
+    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+);
