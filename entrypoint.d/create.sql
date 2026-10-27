@@ -28,7 +28,9 @@ CREATE TABLE PRODUCTS(
     RetailPrice Decimal(10,2) NOT NULL, 
     UnitCost DECIMAL(10,2) NOT NULL, 
     InventoryCount int(10) NOT NULL, 
-    ReorderPoint int(10) NOT NULL
+    ReorderPoint int(10) NOT NULL,
+
+    CONSTRAINT retail_price_margin CHECK(RetailPrice >= UnitCost)
 );
 
 CREATE TABLE LINE_ITEMS(
@@ -66,6 +68,8 @@ CREATE TABLE PAYMENTS(
     Status ENUM('Partial', 'Deferred', 'Paid-in-full') NOT NULL,
 
     FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+
+    CONSTRAINT pay_margin CHECK (DiscountTotal < Tax + TotalAmount)
 );
 
 CREATE TABLE EMPLOYEES(
@@ -116,15 +120,18 @@ CREATE TABLE SERVICE_TICKETS(
     FrameSerialNumber uuid NOT NULL, 
     PaymentID uuid, 
     EmployeeID uuid NOT NULL, 
-    DateReceived DATE NOT NULL, 
+    TicketDate DATE NOT NULL, 
     ExpectedDeliveryDate DATE NOT NULL, 
+    DeliveryDate DATE,
     Description varchar(255), 
     Status ENUM('Received', 'In Progress', 'Waiting on Parts', 'Ready for Pickup', 'Picked Up') NOT NULL, 
-    DeliveryDate DATE,
+    
 
     FOREIGN KEY (FrameSerialNumber) REFERENCES CUSTOMER_BIKES(FrameSerialNumber),
     FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
     FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
+
+    CONSTRAINT date_margins CHECK (TicketDate <= ExpectedDeliveryDate AND (DeliveryDate IS NULL OR ExpectedDeliveryDate <= DeliveryDate)
 );
 
 CREATE TABLE CUSTOMER_BIKES(
