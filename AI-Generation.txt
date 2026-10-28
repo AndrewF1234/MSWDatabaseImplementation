@@ -1,0 +1,9 @@
+Prompt: 
+Based on the create.sql can you create sample data for each table. Use realistic data like bike brands, 
+parts, prices, and dates. Please new line new entries for each insert so only one line within this sql
+has a single entry, and then use the mysql UUID() function to create IDs for the primnary keys/IDs
+Create the following quantities for each table: Customer(25),Customer-OwnedBikes(20), 
+Products (30, 5 are bikes), Suppliers(5), Product-Supplier Pairings(40), Employees(6, 3 are mechanics), 
+Retail Sales (30), Sale Line Items(50), Service menu items(8(Use Flat Repair $15, Brake Adjustment $25, 
+Basic Tune-Up $85, Full Overhaul $225, and the rest you generate)), service tickets(25), Labor lines(40), 
+Parts used for service tickets(20)

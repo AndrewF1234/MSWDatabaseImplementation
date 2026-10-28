@@ -1,5 +1,5 @@
 CREATE TABLE SUPPLIERS(
-    SupplierID UUID PRIMARY KEY, 
+    SupplierID varchar(36) PRIMARY KEY, 
     Name varchar(30) NOT NULL, 
     ContactRepresentative varchar(30) NOT NULL, 
     Phone varchar(10) NOT NULL, 
@@ -9,18 +9,18 @@ CREATE TABLE SUPPLIERS(
 );
 
 CREATE TABLE PRODUCT_DETAILS(
-    SupplierID uuid, 
-    ProductID uuid, 
+    SupplierID varchar(36), 
+    ProductID varchar(36), 
     WholesalePrice DECIMAL(10,2) NOT NULL,
     LeadTime varchar(30) NOT NULL,
 
-    PRIMARY KEY (SupplierID, ProductID),
-    FOREIGN KEY (SupplierID) REFERENCES SUPPLIERS(SupplierID),
-    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID)
+    PRIMARY KEY (SupplierID, ProductID)
+    -- FOREIGN KEY (SupplierID) REFERENCES SUPPLIERS(SupplierID),
+    -- FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID)
 );
 
 CREATE TABLE PRODUCTS(
-    ProductID uuid PRIMARY KEY, 
+    ProductID varchar(36) PRIMARY KEY, 
     SKU varchar(30) NOT NULL UNIQUE, 
     Name varchar(30) NOT NULL, 
     Category ENUM('Bike', 'Drivetrain', 'Tires & Tubes', 'Brakes', 'Helmet', 'Accessory') NOT NULL, 
@@ -34,32 +34,31 @@ CREATE TABLE PRODUCTS(
 );
 
 CREATE TABLE LINE_ITEMS(
-    ProductID uuid, 
-    RetailTicket uuid, 
+    ProductID varchar(36), 
+    RetailTicket varchar(36), 
     Quantity int(10) NOT NULL, 
     UnitPriceCharged DECIMAL(10,2) NOT NULL,
 
-    PRIMARY KEY (ProductID, RetailTicket),
-    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
-    FOREIGN KEY (RetailTicket) REFERENCES RETAIL_SALES(RetailTicketID)
+    PRIMARY KEY (ProductID, RetailTicket)
+    -- FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
+    -- FOREIGN KEY (RetailTicket) REFERENCES RETAIL_SALES(RetailTicketID)
 );
 
 CREATE TABLE RETAIL_SALES(
-    RetailTicketID uuid PRIMARY KEY, 
-    PaymentID uuid, 
-    EmployeeID uuid NOT NULL, 
-    CustomerID uuid, 
+    RetailTicketID varchar(36) PRIMARY KEY, 
+    PaymentID varchar(36), 
+    EmployeeID varchar(36) NOT NULL, 
+    CustomerID varchar(36), 
     DateTime DATETIME NOT NULL, 
-    Description varchar(255),
+    Description varchar(255)
     
-    FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
-    FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
-    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+    -- FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
+    -- FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
+    -- FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
 );
 
 CREATE TABLE PAYMENTS(
-    PaymentID uuid PRIMARY KEY, 
-    CustomerID uuid, 
+    PaymentID varchar(36) PRIMARY KEY, 
     Date DATE, 
     Tax DECIMAL(10,2) NOT NULL, 
     DiscountTotal DECIMAL(10,2) NOT NULL, 
@@ -67,13 +66,13 @@ CREATE TABLE PAYMENTS(
     Method ENUM('Cash', 'Card', 'Gift Card') NOT NULL, 
     Status ENUM('Partial', 'Deferred', 'Paid-in-full') NOT NULL,
 
-    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+    -- FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
 
     CONSTRAINT pay_margin CHECK (DiscountTotal < Tax + TotalAmount)
 );
 
 CREATE TABLE EMPLOYEES(
-    EmployeeID uuid PRIMARY KEY, 
+    EmployeeID varchar(36) PRIMARY KEY, 
     Name varchar(30) NOT NULL, 
     Role ENUM('Sales' , ' Mechanic', 'Manager') NOT NULL, 
     HireDate DATE NOT NULL, 
@@ -81,7 +80,7 @@ CREATE TABLE EMPLOYEES(
 );
 
 CREATE TABLE CUSTOMERS(
-    CustomerID uuid PRIMARY KEY, 
+    CustomerID varchar(36) PRIMARY KEY, 
     FirstName varchar(30) NOT NULL, 
     LastName varchar(30) NOT NULL, 
     Phone varchar(10) NOT NULL UNIQUE, 
@@ -95,31 +94,31 @@ CREATE TABLE SERVICE_MENU(
 );
 
 CREATE TABLE LABOR_ITEMS(
-    LaborItemID uuid PRIMARY KEY, 
-    ServiceTicketID uuid NOT NULL, 
+    LaborItemID varchar(36) PRIMARY KEY, 
+    ServiceTicketID varchar(36) NOT NULL, 
     ServiceType varchar(30) NOT NULL, 
-    LaborPrice DECIMAL(10,2) NOT NULL,
+    LaborPrice DECIMAL(10,2) NOT NULL
     
-    FOREIGN KEY (ServiceType) REFERENCES SERVICE_MENU(ServiceType),
-    FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
+    -- FOREIGN KEY (ServiceType) REFERENCES SERVICE_MENU(ServiceType),
+    -- FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
 );
 
 CREATE TABLE SERVICE_PARTS(
-    ServicePartID uuid PRIMARY KEY, 
-    ProductID uuid NOT NULL, 
-    ServiceTicket uuid NOT NULL, 
+    ServicePartID varchar(36) PRIMARY KEY, 
+    ProductID varchar(36) NOT NULL, 
+    ServiceTicketID varchar(36) NOT NULL, 
     Quantity int(10) NOT NULL, 
-    UnitPriceCharged DECIMAL(10,2) NOT NULL,
+    UnitPriceCharged DECIMAL(10,2) NOT NULL
 
-    FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
-    FOREIGN KEY (ServiceTicket) REFERENCES SERVICE_TICKETS(ServiceTicket)
+    -- FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
+    -- FOREIGN KEY (ServiceTicket) REFERENCES SERVICE_TICKETS(ServiceTicket)
 );
 
 CREATE TABLE SERVICE_TICKETS(
-    ServiceTicketID uuid PRIMARY KEY, 
-    FrameSerialNumber uuid NOT NULL, 
-    PaymentID uuid, 
-    EmployeeID uuid NOT NULL, 
+    ServiceTicketID varchar(36) PRIMARY KEY, 
+    FrameSerialNumber varchar(36) NOT NULL, 
+    PaymentID varchar(36), 
+    EmployeeID varchar(36) NOT NULL, 
     TicketDate DATE NOT NULL, 
     ExpectedDeliveryDate DATE NOT NULL, 
     DeliveryDate DATE,
@@ -127,21 +126,21 @@ CREATE TABLE SERVICE_TICKETS(
     Status ENUM('Received', 'In Progress', 'Waiting on Parts', 'Ready for Pickup', 'Picked Up') NOT NULL, 
     
 
-    FOREIGN KEY (FrameSerialNumber) REFERENCES CUSTOMER_BIKES(FrameSerialNumber),
-    FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
-    FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
+    -- FOREIGN KEY (FrameSerialNumber) REFERENCES CUSTOMER_BIKES(FrameSerialNumber),
+    -- FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
+    -- FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
 
-    CONSTRAINT date_margins CHECK (TicketDate <= ExpectedDeliveryDate AND (DeliveryDate IS NULL OR ExpectedDeliveryDate <= DeliveryDate)
+    CONSTRAINT date_margins CHECK (TicketDate <= ExpectedDeliveryDate AND (DeliveryDate IS NULL OR ExpectedDeliveryDate <= DeliveryDate))
 );
 
 CREATE TABLE CUSTOMER_BIKES(
-    FrameSerialNumber uuid PRIMARY KEY, 
-    CustomerID uuid NOT NULL, 
+    FrameSerialNumber varchar(36) PRIMARY KEY, 
+    CustomerID varchar(36) NOT NULL, 
     Make varchar(255) NOT NULL, 
     Model varchar(255) NOT NULL, 
     Year YEAR, 
     Color varchar(50), 
-    FrameSize varchar(32) NOT NULL,
+    FrameSize varchar(32) NOT NULL
 
-    FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
+    -- FOREIGN KEY (CustomerID) REFERENCES CUSTOMERS(CustomerID)
 );

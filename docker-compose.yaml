@@ -1,13 +1,13 @@
 services:
   db:
-    image: 'postgres:14'
+    image: 'mysql:latest'
     env_file: .env
     expose:
-      - '5432'
+      - '3306'
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
       - ./data:/data:ro
       - ./entrypoint.d/:/docker-entrypoint-initdb.d:ro
 
 volumes:
-  postgres-data: {}
+  mysql-data: {}
