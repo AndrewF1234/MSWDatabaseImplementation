@@ -96,8 +96,7 @@ CREATE TABLE SERVICE_MENU(
 CREATE TABLE LABOR_ITEMS(
     LaborItemID varchar(36) PRIMARY KEY, 
     ServiceTicketID varchar(36) NOT NULL, 
-    ServiceType varchar(30) NOT NULL, 
-    LaborPrice DECIMAL(10,2) NOT NULL
+    ServiceType varchar(30) NOT NULL
     
     -- FOREIGN KEY (ServiceType) REFERENCES SERVICE_MENU(ServiceType),
     -- FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
@@ -129,8 +128,8 @@ CREATE TABLE SERVICE_TICKETS(
     -- FOREIGN KEY (FrameSerialNumber) REFERENCES CUSTOMER_BIKES(FrameSerialNumber),
     -- FOREIGN KEY (PaymentID) REFERENCES PAYMENTS(PaymentID),
     -- FOREIGN KEY (EmployeeID) REFERENCES EMPLOYEES(EmployeeID)
-
-    CONSTRAINT date_margins CHECK (TicketDate <= ExpectedDeliveryDate AND (DeliveryDate IS NULL OR ExpectedDeliveryDate <= DeliveryDate))
+    
+    CONSTRAINT date_margins CHECK (TicketDate <= ExpectedDeliveryDate AND (DeliveryDate IS NULL OR TicketDate <= DeliveryDate))
 );
 
 CREATE TABLE CUSTOMER_BIKES(
