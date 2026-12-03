@@ -35,11 +35,12 @@ you used). Mechanics with no tickets in that period must still appear, with zero
 -- The 90-day period used is 2025-09-01 through 2025-11-30.
 SELECT e.Name,
        (SELECT COUNT(*) FROM SERVICE_TICKETS st
-        WHERE st.EmployeeID = e.EmployeeID AND st.Status <> 'Picked Up') AS NotPickedUp,
-       COALESCE((SELECT SUM(sm.ServiceCost)
+        WHERE st.EmployeeID = e.EmployeeID
+          AND st.Status <> 'Picked Up'
+          AND st.TicketDate BETWEEN '2025-09-01' AND '2025-11-30') AS NotPickedUp,
+       COALESCE((SELECT SUM(li.LaborPriceCharged)
                  FROM SERVICE_TICKETS st
                  JOIN LABOR_ITEMS li ON li.ServiceTicketID = st.ServiceTicketID
-                 JOIN SERVICE_MENU sm ON sm.ServiceType = li.ServiceType
                  WHERE st.EmployeeID = e.EmployeeID
                    AND st.TicketDate BETWEEN '2025-09-01' AND '2025-11-30'), 0) AS TotalLaborCharged
 FROM EMPLOYEES e
@@ -48,9 +49,9 @@ WHERE TRIM(e.Role) = 'Mechanic';
 +--------------+-------------+-------------------+
 | Name         | NotPickedUp | TotalLaborCharged |
 +--------------+-------------+-------------------+
-| Eli Thompson |           7 |            165.00 |
-| Jack Wilson  |           6 |              0.00 |
-| Caleb Young  |           8 |            275.00 |
+| Eli Thompson |           2 |            250.00 |
+| Jack Wilson  |           0 |              0.00 |
+| Caleb Young  |           2 |            275.00 |
 +--------------+-------------+-------------------+
 3 rows in set (0.005 sec)
 /*
@@ -145,7 +146,7 @@ ORDER BY DaysOverdue DESC, st.ExpectedDeliveryDate;
 | TicketNumber                         | Customer       | Bike                         | Mechanic     | PromisedByDate | Status           | DaysOverdue |
 +--------------------------------------+----------------+------------------------------+--------------+----------------+------------------+-------------+
 | 4fc55224-d313-11f1-ae27-2efbf3352426 | Andrew Fong    | Trek Marlin 7                | Eli Thompson | 2025-01-03     | Received         |         698 |
-| 4fc56618-d313-11f1-ae27-2efbf3352426 | Alex Fabien    | Giant Escape 2 Disc          | Jack Wilson  | 2025-01-04     | In Progress      |         697 |
+| 4fc56618-d313-11f1-ae27-2efbf3352426 | Alex Fabian    | Giant Escape 2 Disc          | Jack Wilson  | 2025-01-04     | In Progress      |         697 |
 | 4fc5db55-d313-11f1-ae27-2efbf3352426 | Harper Ward    | Specialized Allez            | Eli Thompson | 2025-01-15     | Waiting on Parts |         686 |
 | 4fc62ae2-d313-11f1-ae27-2efbf3352426 | Benjamin Sun   | Specialized Sirrus X 2.0     | Jack Wilson  | 2025-01-25     | Waiting on Parts |         676 |
 | 4fc5fea6-d313-11f1-ae27-2efbf3352426 | Charlotte Bell | Giant Roam 4                 | Jack Wilson  | 2025-02-19     | In Progress      |         651 |
@@ -157,7 +158,7 @@ ORDER BY DaysOverdue DESC, st.ExpectedDeliveryDate;
 | 4fc60669-d313-11f1-ae27-2efbf3352426 | Benjamin Wood  | Marin Bobcat Trail 4         | Caleb Young  | 2025-06-20     | Waiting on Parts |         530 |
 | 4fc59220-d313-11f1-ae27-2efbf3352426 | Mia Foster     | Giant Talon 1                | Eli Thompson | 2025-07-09     | In Progress      |         511 |
 | 4fc61b2c-d313-11f1-ae27-2efbf3352426 | Andrew Fong    | Trek Marlin 7                | Caleb Young  | 2025-09-23     | Received         |         435 |
-| 4fc62338-d313-11f1-ae27-2efbf3352426 | Alex Fabien    | Giant Escape 2 Disc          | Eli Thompson | 2025-10-24     | In Progress      |         404 |
+| 4fc62338-d313-11f1-ae27-2efbf3352426 | Alex Fabian    | Giant Escape 2 Disc          | Eli Thompson | 2025-10-24     | In Progress      |         404 |
 | 4fc5c900-d313-11f1-ae27-2efbf3352426 | Mason Rivera   | Giant Contend AR 3           | Caleb Young  | 2025-12-14     | In Progress      |         353 |
 +--------------------------------------+----------------+------------------------------+--------------+----------------+------------------+-------------+
 15 rows in set (0.022 sec)
@@ -223,7 +224,7 @@ LIMIT 5;
 +-----------+----------+---------------------------+---------------------+
 | Mason     | Rivera   | mason.rivera@example.com  |              389.98 |
 | Noah      | Patel    | noah.patel@example.com    |              348.00 |
-| Andrew    | Fong     | ava.mitchell@example.com  |              334.99 |
+| Andrew    | Fong     | andrew.fong@example.com   |              334.99 |
 | Henry     | Murphy   | henry.murphy@example.com  |              334.98 |
 | Lucas     | Bennett  | lucas.bennett@example.com |              318.00 |
 +-----------+----------+---------------------------+---------------------+

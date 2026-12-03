@@ -1,6 +1,5 @@
 docker compose up
-docker exec -it mswdatabaseimplementation-db-1 mysql -u <user> -p <password>
-
+docker compose exec db mysql -u <user> -p <db>
 
 MYSQL_ROOT_PASSWORD=
 MYSQL_DATABASE=

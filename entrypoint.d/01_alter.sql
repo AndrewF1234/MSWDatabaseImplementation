@@ -19,21 +19,6 @@ ALTER TABLE LABOR_ITEMS
     ADD CONSTRAINT FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
 ;
 
-SET @drop_labor_price_sql = IF(
-    EXISTS(
-        SELECT 1
-        FROM INFORMATION_SCHEMA.COLUMNS
-        WHERE TABLE_SCHEMA = DATABASE()
-            AND TABLE_NAME = 'LABOR_ITEMS'
-            AND COLUMN_NAME = 'LaborPrice'
-    ),
-    'ALTER TABLE LABOR_ITEMS DROP COLUMN LaborPrice',
-    'SELECT 1'
-);
-PREPARE drop_labor_price_stmt FROM @drop_labor_price_sql;
-EXECUTE drop_labor_price_stmt;
-DEALLOCATE PREPARE drop_labor_price_stmt;
-
 ALTER TABLE SERVICE_PARTS
     ADD CONSTRAINT FOREIGN KEY (ProductID) REFERENCES PRODUCTS(ProductID),
     ADD CONSTRAINT FOREIGN KEY (ServiceTicketID) REFERENCES SERVICE_TICKETS(ServiceTicketID)
